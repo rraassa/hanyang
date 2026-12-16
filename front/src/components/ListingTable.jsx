@@ -60,6 +60,14 @@ export default function ListingBox({ onNavigate }) {
     accident: "",
     color: "",
   });
+  const [editingId, setEditingId] = useState(null);
+  const [editDraft, setEditDraft] = useState({
+    year: "",
+    model: "",
+    mileage: "",
+    accident: "",
+    color: "",
+  });
   const [activeAdminRowId, setActiveAdminRowId] = useState(null);
   const [activeUserRowId, setActiveUserRowId] = useState(null);
   const isAdmin = useMemo(() => checkIsAdminUser(), []);
@@ -122,8 +130,74 @@ export default function ListingBox({ onNavigate }) {
   };
 
   const handleAdminRowClick = (id) => {
-    if (!canManageListings) return;
+    if (!canManageListings || editingId === id) return;
     setActiveAdminRowId((prev) => (prev === id ? null : id));
+  };
+
+  const handleStartEdit = (item) => {
+    setEditingId(item.id);
+    setEditDraft({
+      year: item.year || "",
+      model: item.model || "",
+      mileage: item.mileage || "",
+      accident: item.accident || "",
+      color: item.color || "",
+    });
+  };
+
+  const handleEditDraftChange = (field, value) => {
+    setEditDraft((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const handleCancelEdit = () => {
+    setEditingId(null);
+  };
+
+  const handleSaveEdit = async (id) => {
+    const year = editDraft.year.trim();
+    const model = editDraft.model.trim();
+    const mileage = editDraft.mileage.trim();
+    const accident = editDraft.accident.trim();
+    const color = editDraft.color.trim();
+    if (!year || !model || !mileage || !accident || !color) {
+      alert("수정할 항목을 모두 입력해 주세요.");
+      return;
+    }
+
+    const target = listings.find((item) => item.id === id);
+    try {
+      setSubmitting(true);
+      const updated = await updateListing(id, {
+        year,
+        model,
+        mileage,
+        accident,
+        color,
+        status: target?.status,
+      });
+      setListings((prev) =>
+        prev.map((item) =>
+          item.id === id
+            ? {
+                ...item,
+                ...(updated || {}),
+                year,
+                model,
+                mileage,
+                accident,
+                color,
+                status: updated?.status || target?.status || item.status,
+              }
+            : item
+        )
+      );
+      setEditingId(null);
+      setActiveAdminRowId(null);
+    } catch (error) {
+      alert(error.message || "매물 수정에 실패했습니다.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleUserRowClick = (id) => {
@@ -244,6 +318,7 @@ export default function ListingBox({ onNavigate }) {
           )}
           {listings.map((item, idx) => {
             const isAvailable = item.status === "구매가능";
+            const isEditing = editingId === item.id;
             const isAdminActionsOpen = canManageListings && activeAdminRowId === item.id;
             const showInquiryButton = !canManageListings && isAvailable && activeUserRowId === item.id;
             return (
@@ -259,28 +334,105 @@ export default function ListingBox({ onNavigate }) {
                 className="group px-4 py-4 md:py-5 w-full flex flex-col md:flex-row justify-between md:items-center min-h-[100px] bg-white gap-3 md:gap-0"
               >
                 {/* 왼쪽 정보 */}
-                <div className="flex min-w-0 flex-1 flex-row items-center gap-3 whitespace-nowrap md:gap-5">
-                  <p className="text-sm md:text-base text-gray-500 group-hover:scale-105 transition-transform duration-300 whitespace-nowrap">
-                    연식 - {item.year}
-                  </p>
-                  <p className="text-lg md:text-xl font-bold text-[#0E2A7B] group-hover:scale-110 transition-transform duration-300 whitespace-nowrap">
-                    {item.model}
-                  </p>
-                  <p className="text-sm md:text-base text-gray-600 group-hover:scale-105 transition-transform duration-300 whitespace-nowrap">
-                    주행거리 - {item.mileage}
-                  </p>
-                  <p className="text-sm md:text-base text-gray-600 group-hover:scale-105 transition-transform duration-300 whitespace-nowrap">
-                    사고유무 - {item.accident}
-                  </p>
-                  <p className="text-sm md:text-base text-gray-600 group-hover:scale-105 transition-transform duration-300 whitespace-nowrap">
-                    색상 - {item.color}
-                  </p>
+                <div className="flex min-w-0 flex-1 flex-row flex-wrap items-center gap-2 whitespace-nowrap md:gap-4">
+                  {isEditing ? (
+                    <>
+                      <span className="text-sm text-gray-600">연식 -</span>
+                      <input
+                        value={editDraft.year}
+                        onClick={(e) => e.stopPropagation()}
+                        onChange={(e) => handleEditDraftChange("year", e.target.value)}
+                        className="h-8 w-24 rounded border border-gray-300 bg-white px-2 text-sm outline-none focus:border-[#0E2A7B]"
+                      />
+                      <input
+                        value={editDraft.model}
+                        onClick={(e) => e.stopPropagation()}
+                        onChange={(e) => handleEditDraftChange("model", e.target.value)}
+                        className="h-8 w-28 rounded border border-gray-300 bg-white px-2 text-sm font-bold text-[#0E2A7B] outline-none focus:border-[#0E2A7B]"
+                      />
+                      <span className="text-sm text-gray-600">주행거리 -</span>
+                      <input
+                        value={editDraft.mileage}
+                        onClick={(e) => e.stopPropagation()}
+                        onChange={(e) => handleEditDraftChange("mileage", e.target.value)}
+                        className="h-8 w-24 rounded border border-gray-300 bg-white px-2 text-sm outline-none focus:border-[#0E2A7B]"
+                      />
+                      <span className="text-sm text-gray-600">사고유무 -</span>
+                      <input
+                        value={editDraft.accident}
+                        onClick={(e) => e.stopPropagation()}
+                        onChange={(e) => handleEditDraftChange("accident", e.target.value)}
+                        className="h-8 w-24 rounded border border-gray-300 bg-white px-2 text-sm outline-none focus:border-[#0E2A7B]"
+                      />
+                      <span className="text-sm text-gray-600">색상 -</span>
+                      <input
+                        value={editDraft.color}
+                        onClick={(e) => e.stopPropagation()}
+                        onChange={(e) => handleEditDraftChange("color", e.target.value)}
+                        className="h-8 w-28 rounded border border-gray-300 bg-white px-2 text-sm outline-none focus:border-[#0E2A7B]"
+                      />
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-sm md:text-base text-gray-500 group-hover:scale-105 transition-transform duration-300 whitespace-nowrap">
+                        연식 - {item.year}
+                      </p>
+                      <p className="text-lg md:text-xl font-bold text-[#0E2A7B] group-hover:scale-110 transition-transform duration-300 whitespace-nowrap">
+                        {item.model}
+                      </p>
+                      <p className="text-sm md:text-base text-gray-600 group-hover:scale-105 transition-transform duration-300 whitespace-nowrap">
+                        주행거리 - {item.mileage}
+                      </p>
+                      <p className="text-sm md:text-base text-gray-600 group-hover:scale-105 transition-transform duration-300 whitespace-nowrap">
+                        사고유무 - {item.accident}
+                      </p>
+                      <p className="text-sm md:text-base text-gray-600 group-hover:scale-105 transition-transform duration-300 whitespace-nowrap">
+                        색상 - {item.color}
+                      </p>
+                    </>
+                  )}
                 </div>
 
                 {/* 상태 텍스트 */}
                 <div className="w-full shrink-0 text-left md:w-auto md:min-w-[92px] md:text-right">
-                  {isAdminActionsOpen ? (
+                  {isEditing ? (
                     <div className="flex items-center gap-2 md:justify-end">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleSaveEdit(item.id);
+                        }}
+                        disabled={submitting}
+                        className="rounded-md bg-[#0E2A7B] px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-[#0b2367]"
+                      >
+                        저장
+                      </button>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleCancelEdit();
+                        }}
+                        disabled={submitting}
+                        className="rounded-md border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50"
+                      >
+                        취소
+                      </button>
+                    </div>
+                  ) : isAdminActionsOpen ? (
+                    <div className="flex items-center gap-2 md:justify-end">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleStartEdit(item);
+                        }}
+                        disabled={submitting}
+                        className="rounded-md border border-[#0E2A7B] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0E2A7B] hover:bg-[#f4f6fb]"
+                      >
+                        수정
+                      </button>
                       <button
                         type="button"
                         onClick={(e) => {
