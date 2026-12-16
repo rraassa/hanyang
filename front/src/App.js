@@ -26,6 +26,7 @@ import ReviewView from "./pages/ReviewView";
 import DirectionsView from "./pages/DirectionsView";
 import FloatingCircleMenu from "./components/FloatingCircleMenu";
 import { attachSessionExpiryGuards } from "./lib/authSession";
+import { recordVisit } from "./lib/visitApi";
 
 const VIEW_MODES = new Set([
   "transferor",
@@ -266,6 +267,12 @@ function AppContent() {
       setHeaderState("default");
     }
   }, [location.pathname]);
+
+  useEffect(() => {
+    if (window.__hanyangVisitRecorded) return;
+    window.__hanyangVisitRecorded = true;
+    recordVisit();
+  }, []);
 
   useEffect(() => {
     const isLoggedIn = sessionStorage.getItem("isLoggedIn") === "true";

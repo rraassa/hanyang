@@ -40,7 +40,7 @@ jobs:
           chmod 600 private_key.pem
 
           # 배포 번들 압축
-          tar czf deploy.tar.gz front/build front/nginx.conf front/Dockerfile.static docker-compose.yml
+          tar czf deploy.tar.gz front/build front/nginx.conf front/Dockerfile.static docker-compose.yml visit-logger
 
           # EC2 디렉토리 자동 생성 (없으면 scp 실패하므로 ssh로 먼저 생성)
           ssh -o StrictHostKeyChecking=no -o ConnectTimeout=30 -i private_key.pem ${USER}@${HOST} "mkdir -p ~/hanyang"

@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { clearStoredAuth } from "../lib/authSession";
+import { isAdminUser } from "../lib/reviewApi";
+import VisitLogDialog from "./VisitLogDialog";
 
 export default function Header({ colorType, onNavigate }) {
   const navigate = useNavigate();
@@ -9,7 +11,9 @@ export default function Header({ colorType, onNavigate }) {
   const [lensText, setLensText] = useState("");
   const [lensPos, setLensPos] = useState({ x: 0, y: 0 });
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
+  const [isVisitLogOpen, setIsVisitLogOpen] = useState(false);
   const [displayName, setDisplayName] = useState("");
+  const [isAdmin, setIsAdmin] = useState(false);
   const profileMenuRef = useRef(null);
   const canUseHoverLens =
     typeof window !== "undefined" &&
@@ -19,6 +23,7 @@ export default function Header({ colorType, onNavigate }) {
   useEffect(() => {
     const syncAuthState = () => {
       setIsLoggedIn(sessionStorage.getItem("isLoggedIn") === "true");
+      setIsAdmin(isAdminUser());
       setDisplayName(
         sessionStorage.getItem("displayName") || sessionStorage.getItem("nickname") || ""
       );
@@ -114,17 +119,32 @@ export default function Header({ colorType, onNavigate }) {
               </button>
 
               {isProfileMenuOpen && (
-                <div className="absolute right-0 mt-2 w-28 overflow-hidden rounded-xl border border-gray-200 bg-[#fafaf5] text-black shadow-[0_8px_18px_rgba(0,0,0,0.2)]">
+                <div className="absolute right-0 mt-2 w-36 overflow-hidden rounded-xl border border-gray-200 bg-[#fafaf5] text-black shadow-[0_8px_18px_rgba(0,0,0,0.2)]">
                   <button
                     type="button"
                     onClick={() => {
                       onNavigate?.("review");
                       setIsProfileMenuOpen(false);
                     }}
-                    className="w-full px-3 py-2 text-xs font-semibold md:text-[15px] hover:bg-[#f0efe8]"
+                    className="w-full px-3 py-2 text-left text-xs font-semibold md:text-[15px] hover:bg-[#f0efe8]"
                   >
                     나의 후기
                   </button>
+                  {isAdmin && (
+                    <>
+                      <div className="h-px bg-gray-200" />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsVisitLogOpen(true);
+                          setIsProfileMenuOpen(false);
+                        }}
+                        className="w-full px-3 py-2 text-left text-xs font-semibold text-[#0E2A7B] md:text-[15px] hover:bg-[#f0efe8]"
+                      >
+                        IP 확인하기
+                      </button>
+                    </>
+                  )}
                   <div className="h-px bg-gray-200" />
                   <button
                     type="button"
@@ -132,12 +152,13 @@ export default function Header({ colorType, onNavigate }) {
                       clearStoredAuth();
                       navigate("/");
                     }}
-                    className="w-full px-3 py-2 text-xs font-semibold md:text-[15px] hover:bg-[#f0efe8]"
+                    className="w-full px-3 py-2 text-left text-xs font-semibold md:text-[15px] hover:bg-[#f0efe8]"
                   >
                     로그아웃
                   </button>
                 </div>
               )}
+              {isVisitLogOpen && <VisitLogDialog onClose={() => setIsVisitLogOpen(false)} />}
             </div>
           ) : (
             <>
