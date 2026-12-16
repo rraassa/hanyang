@@ -2,9 +2,12 @@
  * 사이트 전역 우측 고정: 전화 / 카카오 채널 채팅 / 오시는 길
  */
 import { getKakaoChannelChatUrl } from "../lib/kakaoChannel";
+import { getNaverCafeUrl } from "../lib/naverCafe";
 
+const CAFE_LABEL = "카페가기";
 const PHONE_LABEL = "전화하기";
 const INQUIRY_LABEL = "문의하기";
+const CAFE_URL = getNaverCafeUrl();
 const TEL_HREF = "tel:01037368082";
 const KAKAO_CHAT_URL = getKakaoChannelChatUrl();
 
@@ -34,6 +37,16 @@ function IconChat({ className }) {
   );
 }
 
+function IconCafe({ className }) {
+  return (
+    <svg className={className} viewBox="4.2 5.2 16.2 13.4" fill="currentColor" aria-hidden>
+      <path d="M4.8 11.2h10.6c.35 4.3-2.15 7.1-5.3 7.1s-5.65-2.8-5.3-7.1Z" />
+      <path d="M15.2 12.2h2c1.55 0 2.7 1.15 2.7 2.6s-1.15 2.6-2.7 2.6h-1.8v-1.7h1.6c.55 0 1-.4 1-.9s-.45-.9-1-.9h-1.8v-1.7Z" />
+      <path d="M8.4 9.2c.7-2.6 2.9-4.1 5-3.6-1.1 2.2-3 3.2-5.1 3-.7 0-1.2-.2-1.6-.6.5.4 1 .8 1.7 1.2Z" />
+    </svg>
+  );
+}
+
 function IconMapPin({ className }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden>
@@ -57,6 +70,19 @@ export default function FloatingCircleMenu({ onNavigateDirections }) {
       role="navigation"
       aria-label="빠른 연락"
     >
+      <a
+        href={CAFE_URL || "#"}
+        target={CAFE_URL ? "_blank" : undefined}
+        rel={CAFE_URL ? "noopener noreferrer" : undefined}
+        className={`flex ${mobileCircleClass} flex-col items-center justify-center gap-0.5 rounded-full bg-[#1EC800] text-white shadow-[0_3px_9px_rgba(30,200,0,0.35)] transition hover:bg-[#19b300] focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#1EC800]`}
+        aria-label={CAFE_LABEL}
+      >
+        <IconCafe className="h-5 w-5 shrink-0 md:h-8 md:w-8" />
+        <span className="px-0.5 text-center text-[0.45rem] font-bold leading-tight md:px-1 md:text-[0.65rem]">
+          {CAFE_LABEL}
+        </span>
+      </a>
+
       <a
         href={TEL_HREF}
         className={`group flex ${mobileCircleClass} flex-col items-center justify-center gap-0.5 rounded-full bg-[#0E2A7B] text-white shadow-[0_3px_9px_rgba(14,42,123,0.3)] transition hover:bg-[#0a1f5c] focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#0E2A7B]`}
