@@ -302,7 +302,7 @@ function AppContent() {
         />
       )}
 
-      <main className={showFloatingMenu && !viewMode ? "pb-36 md:pb-0" : ""}>
+      <main>
         <Routes>
           <Route
             path="/"
