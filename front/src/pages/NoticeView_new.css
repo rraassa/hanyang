@@ -3,6 +3,7 @@
 .notice-panel { overflow: hidden; background: #fff; border-radius: 1rem; box-shadow: 0 10px 30px rgba(14, 42, 123, 0.14); }
 .notice-tag { display: inline-block; justify-self: start; padding: 0.15rem 0.65rem; border-radius: 0.4rem; font-size: 0.875rem; font-weight: 700; background: var(--taxi); color: #3a2900; }
 .notice-tag.is-pinned { background: var(--violet); color: #fff; }
+.notice-tag.is-guide { background: #dfe5fa; color: var(--navy); }
 
 /* 게시판 목록 */
 .notice-cols { display: none; }
@@ -51,7 +52,7 @@
 .notice-content { padding: 1.5rem 1.25rem 2rem; line-height: 1.75; color: #1f2937; }
 .notice-source { margin-top: 0.9rem; font-size: 0.9375rem; color: #4b5563; }
 .notice-section { margin-top: 2rem; }
-.notice-section h4 { margin-bottom: 0.4rem; font-size: 1.125rem; font-weight: 800; color: var(--navy); }
+.notice-section :is(h3, h4) { margin: 0 0 0.4rem; font-size: 1.125rem; font-weight: 800; color: var(--navy); }
 .notice-cards { display: grid; gap: 0.75rem; margin-top: 1rem; }
 .notice-cards > div { padding: 1.1rem 1.25rem; border-radius: 0.75rem; background: var(--lavender); transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s; }
 .notice-cards > div:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(14, 42, 123, 0.18); }
@@ -66,6 +67,11 @@
 .notice-table > div:hover { background: #f7f6fb; }
 .notice-table dt { font-weight: 700; color: var(--violet); }
 .notice-table dd { font-weight: 600; color: #111; }
+.notice-list { display: grid; gap: 0.45rem 1.5rem; margin-top: 0.75rem; }
+.notice-list li { position: relative; padding-left: 1.6rem; line-height: 1.6; }
+.notice-list li::before { content: ""; position: absolute; top: 0.4em; left: 0.2rem; width: 0.45rem; height: 0.75rem; border: solid var(--violet); border-width: 0 2.5px 2.5px 0; transform: rotate(42deg); }
+.notice-panel .notice-list li { border: 0; }
+.notice-content :is(dl, ul) + p:not(.notice-result) { margin-top: 0.9rem; }
 .notice-result { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 2.5rem; margin-top: 0.75rem; padding: 0.9rem 1.25rem; border-radius: 0.75rem; color: #3a2900; background: var(--taxi); }
 .notice-caution { margin-top: 2rem; padding: 1rem 1.25rem; border-radius: 0.75rem; font-weight: 600; line-height: 1.6; color: #4a3500; background: #fff1cc; }
 .notice-cafe { display: inline-block; margin-top: 1.75rem; padding: 0.6rem 0; font-weight: 700; color: var(--navy); text-decoration: underline; text-underline-offset: 4px; }
@@ -95,7 +101,8 @@
   .notice-article header { padding: 2.25rem 3rem 1.75rem; }
   .notice-article h3 { font-size: 1.75rem; }
   .notice-content { padding: 2.25rem 3rem 2.5rem; font-size: 1.0625rem; }
-  .notice-section h4 { font-size: 1.25rem; }
+  .notice-section :is(h3, h4) { font-size: 1.25rem; }
+  .notice-list { grid-template-columns: 1fr 1fr; }
   .notice-cards { grid-auto-flow: column; grid-auto-columns: 1fr; }
   .notice-cards > div { padding: 1.4rem 1.5rem; }
   .notice-cards dd b { font-size: 1.75rem; }

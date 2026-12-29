@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import HelpBanner from "../components/HelpBanner_new";
 import { NOTICES } from "../lib/notices_new";
 import "./NoticeView_new.css";
 
@@ -8,7 +9,7 @@ const GROUPS = [
   NOTICES.map((item) => ({ key: `post-${item.id}`, item, tag: item.tag })),
 ];
 
-const ROW_TYPES = { ">": "cards", "~": "table", "=": "result" };
+const ROW_TYPES = { ">": "cards", "~": "table", "=": "result", "-": "list" };
 
 /** 본문 글을 소제목 단위로 묶음. 표기법은 notices_new.js 참고 */
 const parseBody = (text) => {
@@ -56,6 +57,8 @@ function Block({ block }) {
         ))}
       </dl>
     );
+  if (block.type === "list")
+    return <ul className="notice-list">{block.rows.map(([item]) => <li key={item}>{item}</li>)}</ul>;
   if (block.type === "result")
     return <p className="notice-result">{block.rows[0].map((part) => <b key={part}>{part}</b>)}</p>;
   return <p>{block.text}</p>;
@@ -74,7 +77,7 @@ function NoticeBody({ text }) {
   });
 }
 
-const Tag = ({ children }) => <span className={`notice-tag ${children === "공지" ? "is-pinned" : ""}`}>{children}</span>;
+const Tag = ({ children }) => <span className={`notice-tag ${{ 공지: "is-pinned", 안내: "is-guide" }[children] || ""}`}>{children}</span>;
 
 const Arrow = () => (
   <svg className="notice-arrow" viewBox="0 0 32 32" aria-hidden="true">
@@ -83,9 +86,13 @@ const Arrow = () => (
 );
 
 export default function NoticeView({ onNavigate }) {
-  const [openId, setOpenId] = useState(null);
+  const [openId, setOpenId] = useState(() => Number(sessionStorage.getItem("noticeId")) || null); // 시세 화면에서 고른 글
   const index = NOTICES.findIndex((item) => item.id === openId);
   const notice = NOTICES[index];
+
+  useEffect(() => {
+    sessionStorage.removeItem("noticeId");
+  }, []);
 
   const open = (id) => {
     setOpenId(id);
@@ -150,11 +157,7 @@ export default function NoticeView({ onNavigate }) {
           </>
         )}
 
-        <div className="notice-help">
-          <img src="/img/phone_new.webp" alt="" />
-          <p><b>더 궁금한 점이 있으신가요?</b><br />문의를 남기시면 친절히 답해드리겠습니다.</p>
-          <button type="button" onClick={() => onNavigate("inquiry")}>문의하기</button>
-        </div>
+        <HelpBanner onNavigate={onNavigate} />
       </div>
     </section>
   );

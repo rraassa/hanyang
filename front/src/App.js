@@ -13,7 +13,7 @@ import MainCards from "./components/MainCards";
 import ReviewSection from "./components/ReviewSection";
 import ListingTable from "./components/ListingTable";
 import InquirySection from "./components/InquirySection";
-import Footer, { FOOTER_BLOCK_MIN_HEIGHT_PX } from "./components/Footer";
+import Footer from "./components/Footer";
 import LoginPage from "./pages/LoginPage";
 import SignupPage from "./pages/SignupPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
@@ -40,9 +40,6 @@ const VIEW_MODES = new Set([
   "notice",
 ]);
 
-/** 콘텐츠가 짧아 스크롤 reveal 시 푸터가 잘리는 페이지 */
-const PINNED_FOOTER_VIEW_MODES = new Set(["inquiry", "price", "notice"]);
-
 function AppContent() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -55,7 +52,6 @@ function AppContent() {
   const [isAnimating, setIsAnimating] = useState(false);
   const [isReturning, setIsReturning] = useState(false);
   const [isPageTransition, setIsPageTransition] = useState(false);
-  const [footerRevealProgress, setFooterRevealProgress] = useState(0);
 
   const mainCardsRef = useRef(null);
   const inquiryTriggerRef = useRef(null);
@@ -121,44 +117,6 @@ function AppContent() {
     return () => window.removeEventListener("scroll", handleViewModeHeader);
   }, [viewMode]);
 
-  useEffect(() => {
-    // 서브페이지(viewMode) 하단 근처에서 footer가 아래에서 위로 서서히 나타남
-    if (!viewMode) return;
-
-    if (PINNED_FOOTER_VIEW_MODES.has(viewMode)) {
-      setFooterRevealProgress(1);
-      return;
-    }
-
-    const revealDistance = 220;
-    const updateFooterReveal = () => {
-      const scrollBottom = window.scrollY + window.innerHeight;
-      const fullHeight = document.documentElement.scrollHeight;
-      const distanceToBottom = Math.max(0, fullHeight - scrollBottom);
-      const rawProgress = (revealDistance - distanceToBottom) / revealDistance;
-      const scrollable = fullHeight > window.innerHeight + 16;
-      const clampedProgress =
-        !scrollable || distanceToBottom <= 8
-          ? 1
-          : Math.min(1, Math.max(0, rawProgress));
-      setFooterRevealProgress(clampedProgress);
-    };
-
-    updateFooterReveal();
-    window.addEventListener("scroll", updateFooterReveal, { passive: true });
-    window.addEventListener("resize", updateFooterReveal);
-    return () => {
-      window.removeEventListener("scroll", updateFooterReveal);
-      window.removeEventListener("resize", updateFooterReveal);
-    };
-  }, [viewMode]);
-
-  useEffect(() => {
-    if (!viewMode) {
-      setFooterRevealProgress(0);
-    }
-  }, [viewMode]);
-
   const handleNavigate = (mode) => {
     window.dispatchEvent(
       new CustomEvent("app:navigate", {
@@ -199,6 +157,7 @@ function AppContent() {
       console.log("[Front] Starting navigation from main to:", mode);
       setIsAnimating(true);
       setViewMode(mode);
+      window.scrollTo({ top: 0, behavior: "auto" });
 
       setTimeout(() => {
         setIsAnimating(false);
@@ -212,6 +171,7 @@ function AppContent() {
       setTimeout(() => {
         setViewMode(mode);
         setIsPageTransition(false);
+        window.scrollTo({ top: 0, behavior: "auto" }); // 새 페이지는 항상 맨 위부터
       }, 250);
     }
   };
@@ -266,7 +226,6 @@ function AppContent() {
       setIsAnimating(false);
       setIsReturning(false);
       setIsPageTransition(false);
-      setFooterRevealProgress(0);
       setHeaderState("default");
     }
   }, [location.pathname]);
@@ -288,9 +247,6 @@ function AppContent() {
 
   const showFloatingMenu =
     !isAuthPage && !location.pathname.startsWith("/auth/");
-
-  const pinFooterToViewport =
-    viewMode != null && PINNED_FOOTER_VIEW_MODES.has(viewMode);
 
   return (
     <div className="relative isolate bg-[#EBEAF3] min-h-screen font-sans text-gray-900">
@@ -344,44 +300,20 @@ function AppContent() {
                               <div className={`transition-opacity duration-250 ease-in-out ${
                                 isPageTransition ? 'opacity-0' : 'opacity-100'
                               }`}>
-                                {viewMode === "transferor" && <TransferorView />}
-                                {viewMode === "acceptor" && <AcceptorView />}
-                                {viewMode === "price" && <PriceView />}
+                                {viewMode === "transferor" && <TransferorView onNavigate={handleNavigate} />}
+                                {viewMode === "acceptor" && <AcceptorView onNavigate={handleNavigate} />}
+                                {viewMode === "price" && <PriceView onNavigate={handleNavigate} />}
                                 {viewMode === "inquiry" && <InquiryView />}
                                 {viewMode === "review" && <ReviewView />}
                                 {viewMode === "directions" && <DirectionsView />}
                                 {viewMode === "notice" && <NoticeView onNavigate={handleNavigate} />}
                               </div>
                             </div>
-                            {!pinFooterToViewport && (
-                              <div
-                                className="w-full shrink-0"
-                                style={{
-                                  marginTop: `${16 * footerRevealProgress}px`,
-                                  maxHeight:
-                                    footerRevealProgress >= 1
-                                      ? FOOTER_BLOCK_MIN_HEIGHT_PX
-                                      : FOOTER_BLOCK_MIN_HEIGHT_PX * footerRevealProgress,
-                                  opacity: footerRevealProgress,
-                                  transform: `translateY(${8 * (1 - footerRevealProgress)}px)`,
-                                  pointerEvents:
-                                    footerRevealProgress > 0.05 ? "auto" : "none",
-                                  overflow:
-                                    footerRevealProgress >= 1 ? "visible" : "hidden",
-                                  transition:
-                                    "max-height 240ms ease-out, opacity 220ms ease-out, transform 280ms ease-out, margin-top 260ms ease-out",
-                                }}
-                              >
-                                <Footer />
-                              </div>
-                            )}
                           </div>
                         </div>
-                        {pinFooterToViewport && (
-                          <div className="relative z-20 mt-auto w-full shrink-0">
-                            <Footer />
-                          </div>
-                        )}
+                        <div className="relative z-20 mt-auto w-full shrink-0">
+                          <Footer />
+                        </div>
                       </div>
                     </div>
                   ) : (

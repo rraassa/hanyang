@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import HelpBanner from "../components/HelpBanner_new";
+import "./TradeView_new.css";
 
 const TAB_PROCEDURE = "procedure";
 const TAB_DOCUMENTS = "documents";
@@ -25,7 +27,7 @@ const documentItems = [
   "사업자등록증사본",
 ];
 
-export default function TransferorView() {
+export default function TransferorView({ onNavigate }) {
   const [activeTab, setActiveTab] = useState(TAB_PROCEDURE);
 
   const isProcedure = activeTab === TAB_PROCEDURE;
@@ -65,7 +67,7 @@ export default function TransferorView() {
   }, [isDeletingSearchText, searchTypingIndex, searchTargetText]);
 
   return (
-    <section className="w-full px-4 pb-8 md:pb-10">
+    <section className="notice w-full pb-8 md:px-4 md:pb-10">
       <div className="mx-auto w-full max-w-[1080px] rounded-[10px] pt-4 md:pt-6">
         <h2 className="text-center text-2xl font-extrabold text-[#0E2A7B] tracking-tight md:text-3xl">
           양도자[판매자]
@@ -75,7 +77,7 @@ export default function TransferorView() {
           <button
             type="button"
             onClick={() => setActiveTab(TAB_PROCEDURE)}
-            className={`w-40 rounded-xl py-3 text-base font-bold transition-all duration-200 md:w-52 md:py-3.5 md:text-lg ${
+            className={`trade-tab w-40 py-3 text-base font-bold md:w-52 md:py-3.5 md:text-lg ${
               isProcedure
                 ? "bg-[#0E2A7B] text-white shadow-[0_8px_18px_rgba(14,42,123,0.35)]"
                 : "bg-white text-[#0E2A7B] shadow-[0_4px_12px_rgba(0,0,0,0.12)]"
@@ -86,7 +88,7 @@ export default function TransferorView() {
           <button
             type="button"
             onClick={() => setActiveTab(TAB_DOCUMENTS)}
-            className={`w-40 rounded-xl py-3 text-base font-bold transition-all duration-200 md:w-52 md:py-3.5 md:text-lg ${
+            className={`trade-tab w-40 py-3 text-base font-bold md:w-52 md:py-3.5 md:text-lg ${
               !isProcedure
                 ? "bg-[#0E2A7B] text-white shadow-[0_8px_18px_rgba(14,42,123,0.35)]"
                 : "bg-white text-[#0E2A7B] shadow-[0_4px_12px_rgba(0,0,0,0.12)]"
@@ -96,7 +98,7 @@ export default function TransferorView() {
           </button>
         </div>
 
-        <div className="mt-8 bg-[#fafaf5] px-5 py-7 shadow-[0_6px_20px_rgba(0,0,0,0.08)] md:mt-10 md:px-14 md:py-12">
+        <div className="trade-panel mt-8 px-5 py-7 md:mt-10 md:px-14 md:py-12">
           <div className="mx-auto flex w-full max-w-[760px] items-center gap-2 rounded-full bg-white px-5 py-3 shadow-[0_4px_12px_rgba(0,0,0,0.12)] md:gap-3 md:px-6 md:py-3.5">
             <svg
               className="h-6 w-6 text-gray-500"
@@ -118,8 +120,8 @@ export default function TransferorView() {
             </p>
           </div>
 
-          <div className="mx-auto mt-8 w-full max-w-[900px] text-left md:mt-12">
-            <h3 className="text-2xl font-extrabold text-black md:text-[32px]">
+          <div key={activeTab} className="trade-body mx-auto mt-8 w-full max-w-[900px] text-left md:mt-12">
+            <h3 className="trade-title text-2xl font-extrabold md:text-[32px]">
               {isProcedure ? "간단한 매도 절차" : "간단한 매도 서류"}
             </h3>
 
@@ -129,6 +131,7 @@ export default function TransferorView() {
                   {procedureItems.map((item, index) => (
                     <li
                       key={item.title}
+                      style={{ "--order": index }}
                       className="text-black"
                     >
                       <p className="text-base font-extrabold leading-tight md:text-[20px]">
@@ -144,8 +147,8 @@ export default function TransferorView() {
               </div>
             ) : (
               <ol className="mt-7 list-decimal space-y-3 pl-8 text-base font-bold leading-snug text-black md:mt-10 md:space-y-4 md:pl-10 md:text-[20px]">
-                {documentItems.map((item) => (
-                  <li key={item}>
+                {documentItems.map((item, index) => (
+                  <li key={item} style={{ "--order": index }}>
                     {item}
                   </li>
                 ))}
@@ -153,6 +156,7 @@ export default function TransferorView() {
             )}
           </div>
         </div>
+        <HelpBanner onNavigate={onNavigate} />
       </div>
     </section>
   );

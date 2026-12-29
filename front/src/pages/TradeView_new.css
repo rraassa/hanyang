@@ -1,0 +1,15 @@
+/* 양도자·양수자 공통 색과 움직임. 색 변수와 notice-in은 NoticeView_new.css */
+.trade-tab { border-radius: 0.75rem; transition: transform 0.2s, background 0.2s, box-shadow 0.2s; }
+.trade-tab:hover { transform: translateY(-2px); }
+.trade-panel { overflow: hidden; border-radius: 1rem; background: #fff; box-shadow: 0 10px 30px rgba(14, 42, 123, 0.14); animation: notice-in 0.6s 0.1s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.trade-title { color: var(--navy); }
+.trade-body li { color: #1f2937; }
+.trade-body li::marker { font-weight: 800; color: var(--navy); }
+.trade-body li > p:first-child { color: var(--navy); }
+.trade-body > :is(ol, ul) > li, .trade-body > div > ol > li { animation: notice-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; animation-delay: calc(0.08s + var(--order, 0) * 0.07s); }
+.trade-group { padding: 1.1rem 1.25rem; border-radius: 0.75rem; color: #1f2937; background: #f3f5fb; }
+.trade-group > p:first-child { margin-bottom: 0.35rem; color: var(--navy); }
+@supports (animation-timeline: view()) {
+  .trade-group { animation: notice-in linear backwards; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+}
+@media (min-width: 768px) { .trade-group { padding: 1.4rem 1.75rem; } }

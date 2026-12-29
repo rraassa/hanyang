@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import HelpBanner from "../components/HelpBanner_new";
+import "./TradeView_new.css";
 
 const TAB_PROCEDURE = "procedure";
 const TAB_REQUIREMENTS = "requirements";
@@ -34,7 +36,7 @@ const requirementItems = [
   },
 ];
 
-export default function AcceptorView() {
+export default function AcceptorView({ onNavigate }) {
   const [activeTab, setActiveTab] = useState(TAB_PROCEDURE);
   const isProcedure = activeTab === TAB_PROCEDURE;
   const searchTargetText = isProcedure ? "양수 절차& 구비 서류" : "양수 요건";
@@ -73,7 +75,7 @@ export default function AcceptorView() {
   }, [isDeletingSearchText, searchTypingIndex, searchTargetText]);
 
   return (
-    <section className="w-full px-4 pb-8 md:pb-10">
+    <section className="notice w-full pb-8 md:px-4 md:pb-10">
       <div className="mx-auto w-full max-w-[1080px] rounded-[10px] pt-4 md:pt-6">
         <h2 className="text-center text-2xl font-extrabold text-[#0E2A7B] tracking-tight md:text-3xl">
           양수자[구매자]
@@ -83,7 +85,7 @@ export default function AcceptorView() {
           <button
             type="button"
             onClick={() => setActiveTab(TAB_PROCEDURE)}
-            className={`w-40 rounded-xl py-3 text-base font-bold transition-all duration-200 md:w-52 md:py-3.5 md:text-lg ${
+            className={`trade-tab w-40 py-3 text-base font-bold md:w-52 md:py-3.5 md:text-lg ${
               isProcedure
                 ? "bg-[#0E2A7B] text-white shadow-[0_8px_18px_rgba(14,42,123,0.35)]"
                 : "bg-white text-[#0E2A7B] shadow-[0_4px_12px_rgba(0,0,0,0.12)]"
@@ -94,7 +96,7 @@ export default function AcceptorView() {
           <button
             type="button"
             onClick={() => setActiveTab(TAB_REQUIREMENTS)}
-            className={`w-40 rounded-xl py-3 text-base font-bold transition-all duration-200 md:w-52 md:py-3.5 md:text-lg ${
+            className={`trade-tab w-40 py-3 text-base font-bold md:w-52 md:py-3.5 md:text-lg ${
               !isProcedure
                 ? "bg-[#0E2A7B] text-white shadow-[0_8px_18px_rgba(14,42,123,0.35)]"
                 : "bg-white text-[#0E2A7B] shadow-[0_4px_12px_rgba(0,0,0,0.12)]"
@@ -104,7 +106,7 @@ export default function AcceptorView() {
           </button>
         </div>
 
-        <div className="mt-8 bg-[#fafaf5] px-5 py-7 shadow-[0_6px_20px_rgba(0,0,0,0.08)] md:mt-10 md:px-14 md:py-12">
+        <div className="trade-panel mt-8 px-5 py-7 md:mt-10 md:px-14 md:py-12">
           <div className="mx-auto flex w-full max-w-[760px] items-center gap-2 rounded-full bg-white px-5 py-3 shadow-[0_4px_12px_rgba(0,0,0,0.12)] md:gap-3 md:px-6 md:py-3.5">
             <svg
               className="h-6 w-6 text-gray-500"
@@ -126,8 +128,8 @@ export default function AcceptorView() {
             </p>
           </div>
 
-          <div className="mx-auto mt-8 w-full max-w-[900px] text-left md:mt-12">
-            <h3 className="text-2xl font-extrabold text-black md:text-[32px]">
+          <div key={activeTab} className="trade-body mx-auto mt-8 w-full max-w-[900px] text-left md:mt-12">
+            <h3 className="trade-title text-2xl font-extrabold md:text-[32px]">
               {isProcedure ? "간단한 양수 절차" : "간단한 매수 요건"}
             </h3>
 
@@ -145,10 +147,10 @@ export default function AcceptorView() {
                 </ul>
 
                 <div className="mt-12 text-black">
-                <p className="text-2xl font-extrabold leading-tight md:text-[32px]">개인택시 매수인 구비서류</p>
+                <p className="trade-title text-2xl font-extrabold leading-tight md:text-[32px]">개인택시 매수인 구비서류</p>
 
                 <div className="mt-6 space-y-5 text-base leading-relaxed md:text-[20px]">
-                  <div>
+                  <div className="trade-group">
                     <p className="font-extrabold">※ 영업용 경력 구비서류</p>
                     <p>경력증명서 서식 (전국교통과학원 택시조합에서 검증)</p>
                     <p>회사 법인 인감증명서 (유효기간 3개월)</p>
@@ -157,7 +159,7 @@ export default function AcceptorView() {
                     <p>운전적성정밀검사 (원천대조필 - 퇴직일자 기재요망)</p>
                   </div>
 
-                  <div>
+                  <div className="trade-group">
                     <p className="font-extrabold">※ 법인 자가용 경력 구비서류</p>
                     <p>경력증명서 서식 (전국교통과학원 택시조합에서 검증)</p>
                     <p>회사 법인 인감증명서</p>
@@ -167,7 +169,7 @@ export default function AcceptorView() {
                     <p>운행일지 또는 상응하는 대체서류</p>
                   </div>
 
-                  <div>
+                  <div className="trade-group">
                     <p className="font-extrabold">※ 개별용달 화물경력 구비서류</p>
                     <p>경력증명서 (개별용달 협회 발행, 개별화물 가산점 협회 발행)</p>
                     <p>경력증명서 발급대장 사본 (협회발행)</p>
@@ -175,7 +177,7 @@ export default function AcceptorView() {
                     <p>국민건강보험 자격득실 확인서 (지역 의료보험 공단으로부터 발행)</p>
                   </div>
 
-                  <div>
+                  <div className="trade-group">
                     <p className="font-extrabold">※ 공동 구비서류 (추가경력 관계서류)</p>
                     <p>1. 운전경력 무사고 증명서 경찰서 (교통사고 전체 경력 발급)</p>
                     <p>(연하취득일로부터 현재까지) 경찰서 민원실 발급, 유효기간 1개월</p>
@@ -198,8 +200,8 @@ export default function AcceptorView() {
               </>
             ) : (
               <ol className="mt-7 list-decimal space-y-5 pl-8 text-base leading-relaxed text-black md:mt-10 md:pl-10 md:text-[20px]">
-                {requirementItems.map((item) => (
-                  <li key={item.title}>
+                {requirementItems.map((item, index) => (
+                  <li key={item.title} style={{ "--order": index }}>
                     <p className="font-extrabold text-black">{item.title}</p>
                     <ul className="mt-1 list-disc space-y-0.5 pl-5 font-normal text-black/90">
                       {item.details.map((detail) => (
@@ -213,6 +215,7 @@ export default function AcceptorView() {
             )}
           </div>
         </div>
+        <HelpBanner onNavigate={onNavigate} />
       </div>
     </section>
   );

@@ -1,0 +1,31 @@
+/* 개인택시 시세. 표·안내 띠·색은 NoticeView_new.css의 .notice 양식을 함께 사용 */
+.price-hero { position: relative; overflow: hidden; padding: 2.25rem 1.25rem; border-radius: 1rem 4.5rem 1rem 1rem; text-align: center; background: var(--lavender); box-shadow: 0 10px 30px rgba(14, 42, 123, 0.14); animation: notice-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.price-hero::after { content: ""; position: absolute; bottom: 0; left: 0; width: 38%; height: 3px; background: linear-gradient(90deg, transparent, #ffb81c); animation: notice-light 5s 1s ease-in-out infinite backwards; }
+.price-hero .price-from { font-weight: 700; color: var(--violet); }
+.price-hero .price-date { margin-top: 0.5rem; font-size: 1.125rem; font-weight: 700; color: #111; }
+.price-hero .price-now { margin-top: 0.35rem; font-size: clamp(2.1rem, 10vw, 3.75rem); font-weight: 800; line-height: 1.25; letter-spacing: -0.03em; color: var(--navy); font-variant-numeric: tabular-nums; animation: notice-in 0.7s 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.price-hero .price-now.is-missing { font-size: 1.25rem; letter-spacing: 0; }
+.price-hero input { width: min(100%, 26rem); border-bottom: 3px solid var(--navy); background: transparent; text-align: center; font-size: 1.5rem; outline-offset: 4px; }
+.price-basis { display: inline-block; margin-top: 0.75rem; padding: 0.25rem 0.9rem; border-radius: 0.4rem; font-weight: 700; color: #3a2900; background: var(--taxi); }
+.price-hero .price-tip { margin-top: 0.9rem; color: #4b5563; }
+.price-body { margin-top: 1.5rem; padding: 0.25rem 1.25rem 2rem; line-height: 1.75; color: #1f2937; }
+.price-checks { display: grid; gap: 0.75rem; margin-top: 1rem; }
+.price-checks > div { padding: 1.1rem 1.25rem; border-radius: 0.75rem; background: var(--lavender); }
+.price-checks dt { font-size: 1.0625rem; font-weight: 800; color: var(--navy); }
+.price-checks dd { margin-top: 0.25rem; line-height: 1.65; }
+.price-links { margin-top: 1rem; border-top: 2px solid var(--navy); }
+.price-links button { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; min-height: 56px; padding: 0.7rem 0.75rem; border-bottom: 1px solid #dcdae8; text-align: left; font-weight: 700; color: #111; background: linear-gradient(var(--navy), var(--navy)) 0 0 / 0 100% no-repeat; transition: background-size 0.45s cubic-bezier(0.3, 0, 0.1, 1), color 0.25s, padding 0.35s; }
+.price-links svg { width: 1.35rem; height: 1.35rem; flex-shrink: 0; color: var(--navy); transition: color 0.25s, transform 0.35s; }
+.price-links button:focus-visible { background-size: 100% 100%; color: #fff; }
+.price-links button:focus-visible svg { color: var(--taxi); }
+@media (hover: hover) {
+  .price-links button:hover { background-size: 100% 100%; padding-left: 1.35rem; color: #fff; }
+  .price-links button:hover svg { color: var(--taxi); transform: translateX(-4px); }
+}
+@media (min-width: 768px) {
+  .price-hero { padding: 3.25rem 3rem 3rem; }
+  .price-body { padding: 0.5rem 3rem 2.75rem; font-size: 1.0625rem; }
+  .price-checks { grid-template-columns: repeat(3, 1fr); }
+  .price-links { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.5rem; border-top: 0; }
+  .price-links button:nth-child(-n + 2) { border-top: 2px solid var(--navy); }
+}
