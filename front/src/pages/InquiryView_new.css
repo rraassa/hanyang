@@ -1,0 +1,29 @@
+.inquiry { word-break: keep-all; }
+.inquiry :focus-visible { outline: 3px solid #ffb81c; outline-offset: 3px; }
+
+/* 전화기: 가끔 울리고 마우스를 올리면 계속 울림 */
+.phone-art { position: absolute; right: 0.5rem; bottom: 0.75rem; width: 42%; max-width: 330px; }
+.phone-art img { position: relative; width: 100%; transform-origin: 50% 80%; animation: phone-ring 5s ease-in-out infinite; }
+.phone-card:hover .phone-art img { animation-duration: 1.4s; }
+.phone-art i {
+  position: absolute; left: 50%; top: 48%; width: 100%; aspect-ratio: 1; margin: -50% 0 0 -50%;
+  border: 2px solid #4c2e91; border-radius: 50%; opacity: 0; animation: phone-wave 5s ease-out infinite;
+}
+.phone-art i:nth-child(2) { animation-delay: 0.3s; border-color: #0e2a7b; }
+.phone-art i:nth-child(3) { animation-delay: 0.6s; border-color: #ffb81c; }
+@media (min-width: 768px) {
+  .phone-art { right: 3rem; bottom: 1rem; width: 32%; }
+}
+@keyframes phone-ring {
+  0%, 24%, 100% { transform: none; }
+  3%, 9%, 15%, 21% { transform: rotate(-2.2deg) translateY(-3px); }
+  6%, 12%, 18% { transform: rotate(2.2deg) translateY(-3px); }
+}
+@keyframes phone-wave { 0% { transform: scale(0.45); opacity: 0.45; } 32%, 100% { transform: scale(1.35); opacity: 0; } }
+
+.reply { animation: reply-in 0.4s cubic-bezier(0.2, 0.9, 0.3, 1); }
+@keyframes reply-in { from { transform: translateY(12px); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .phone-art img, .phone-art i, .reply { animation: none; }
+}

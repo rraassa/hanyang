@@ -9,6 +9,16 @@ services:
     networks:
       - nambaone-network
 
+  inquiry-api:
+    build:
+      context: ./inquiry-api
+    container_name: nambaone-inquiry-api
+    restart: unless-stopped
+    volumes:
+      - inquiry-data:/data
+    networks:
+      - nambaone-network
+
   frontend:
     build:
       context: ./front
@@ -18,6 +28,7 @@ services:
       - "3000:80"
     depends_on:
       - visit-logger
+      - inquiry-api
     restart: unless-stopped
     networks:
       - nambaone-network
@@ -28,3 +39,4 @@ networks:
 
 volumes:
   visit-data:
+  inquiry-data:

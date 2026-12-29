@@ -1,6 +1,8 @@
+import MovingCar from "./MovingCar_new";
+
 export default function MainHeroSection() {
   return (
-    <section className="bg-[#EBEAF3] py-10 md:py-16 px-4 md:px-6">
+    <section className="overflow-x-clip py-10 md:py-16 px-4 md:px-6">
       <div className="max-w-screen-xl mx-auto flex flex-col lg:flex-row items-center justify-between">
         {/* 왼쪽 텍스트 영역 */}
         <div className="flex-1 mb-8 lg:mb-0 flex items-center">
@@ -17,11 +19,7 @@ export default function MainHeroSection() {
 
         {/* 오른쪽 차량 이미지 */}
         <div className="flex-1 text-center">
-          <img
-            src="/img/car_hero.png"
-            alt="메인 차량 이미지"
-            className="w-[80%] mx-auto object-contain"
-          />
+          <MovingCar src="/img/car_hero.png" alt="메인 차량 이미지" />
         </div>
       </div>
     </section>

@@ -12,7 +12,7 @@ export default function InquirySection({ onNavigate }) {
   };
 
   return (
-    <section className="bg-[#f4f4fa] py-20 md:py-48 px-4 md:px-8 relative">
+    <section className="bg-[#f4f4fa]/70 py-20 md:py-48 px-4 md:px-8 relative">
       <div className="absolute top-0 left-0 right-0 h-8 bg-gradient-to-b from-gray-300/40 to-transparent pointer-events-none"></div>
       <div className="absolute bottom-0 left-0 right-0 h-8 bg-gradient-to-t from-gray-300/40 to-transparent pointer-events-none"></div>
 
@@ -25,7 +25,10 @@ export default function InquirySection({ onNavigate }) {
           <div className="flex flex-col md:flex-row gap-6 justify-center md:justify-start">
             <button
               type="button"
-              onClick={() => handleNavigate("inquiry")}
+              onClick={() => {
+                sessionStorage.setItem("inquiryTab", "mine");
+                handleNavigate("inquiry");
+              }}
               className="bg-[#0E2A7B] text-white text-base md:text-lg px-6 md:px-8 py-3 md:py-4 rounded-xl shadow-xl hover:bg-[#0b235f] transition"
             >
               내가 한 문의
@@ -43,7 +46,7 @@ export default function InquirySection({ onNavigate }) {
         {/* 오른쪽 전화기 이미지 */}
         <div className="flex-1 flex justify-center">
           <img
-            src="/img/phone.png"
+            src="/img/phone_new.webp"
             alt="문의 전화기"
             className="w-full max-w-[420px] md:max-w-[600px] h-auto object-contain"
           />

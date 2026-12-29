@@ -24,6 +24,8 @@ import PriceView from "./pages/PriceView";
 import InquiryView from "./pages/InquiryView";
 import ReviewView from "./pages/ReviewView";
 import DirectionsView from "./pages/DirectionsView";
+import NoticeView from "./pages/NoticeView_new";
+import LiveBackground from "./components/LiveBackground_new";
 import FloatingCircleMenu from "./components/FloatingCircleMenu";
 import { attachSessionExpiryGuards } from "./lib/authSession";
 import { recordVisit } from "./lib/visitApi";
@@ -35,10 +37,11 @@ const VIEW_MODES = new Set([
   "inquiry",
   "review",
   "directions",
+  "notice",
 ]);
 
 /** 콘텐츠가 짧아 스크롤 reveal 시 푸터가 잘리는 페이지 */
-const PINNED_FOOTER_VIEW_MODES = new Set(["inquiry", "price"]);
+const PINNED_FOOTER_VIEW_MODES = new Set(["inquiry", "price", "notice"]);
 
 function AppContent() {
   const location = useLocation();
@@ -290,7 +293,8 @@ function AppContent() {
     viewMode != null && PINNED_FOOTER_VIEW_MODES.has(viewMode);
 
   return (
-    <div className="bg-[#EBEAF3] min-h-screen font-sans text-gray-900">
+    <div className="relative isolate bg-[#EBEAF3] min-h-screen font-sans text-gray-900">
+      <LiveBackground />
       {!isAuthPage && <Header colorType={headerState} onNavigate={handleNavigate} />}
       {showFloatingMenu && (
         <FloatingCircleMenu
@@ -310,9 +314,9 @@ function AppContent() {
                   {viewMode ? (
                     <div className="w-full min-h-screen flex flex-col">
                       {/* Header spacer */}
-                      <div className="h-20 bg-[#EBEAF3]"></div>
+                      <div className="h-20"></div>
                       {/* Purple section - 애니메이션으로 높이가 변함 */}
-                      <div className={`bg-[#EBEAF3] transition-all duration-700 ease-out ${
+                      <div className={`transition-all duration-700 ease-out ${
                         isAnimating ? 'h-72' : 'h-16'
                       }`}></div>
                       {/* Content section with two-stage animation */}
@@ -346,6 +350,7 @@ function AppContent() {
                                 {viewMode === "inquiry" && <InquiryView />}
                                 {viewMode === "review" && <ReviewView />}
                                 {viewMode === "directions" && <DirectionsView />}
+                                {viewMode === "notice" && <NoticeView onNavigate={handleNavigate} />}
                               </div>
                             </div>
                             {!pinFooterToViewport && (
